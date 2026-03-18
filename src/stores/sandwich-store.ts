@@ -9,8 +9,8 @@ export const useSandwichStore = defineStore("sandwich", () => {
     return sandwiches.value;
   }
 
-  function save(sandwich: Sandwich) {
-    sandwiches.value.push(sandwich);
+  function save(sandwich: Omit<Sandwich, "id">) {
+    sandwiches.value.push({ ...sandwich, id: crypto.randomUUID() });
   }
 
   function remove(id: string) {

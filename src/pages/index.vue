@@ -62,7 +62,7 @@
             <div>
               <input
                 type="checkbox"
-                v-model="actualSandwich.filing"
+                v-model="actualSandwich.filling"
                 :value="ingredient.name"
               />
               <label>{{ ingredient.name }}</label>
@@ -85,9 +85,13 @@
         <p v-if="actualSandwich.cheese.length">
           Vos supers fromages : {{ actualSandwich.cheese.join(", ") }}
         </p>
-        <p v-if="actualSandwich.filing.length">
-          Vos supers garnitures : {{ actualSandwich.filing.join(", ") }}
+        <p v-if="actualSandwich.filling.length">
+          Vos supers garnitures : {{ actualSandwich.filling.join(", ") }}
         </p>
+
+        <button v-if="hasAnyIngredient" class="btn-save" @click="saveSandwich">
+          Sauvegarder mon super sandwich
+        </button>
       </div>
     </div>
   </div>
@@ -95,20 +99,42 @@
 
 <script setup lang="ts">
 import { useIngredientStore } from "@/stores/ingredient-store";
+import { useSandwichStore } from "@/stores/sandwich-store";
 import type { Category } from "@/types/ingredient";
-import { ref } from "vue";
+import { ref, computed } from "vue";
 
 const actualSandwich = ref({
   bread: null as string | null,
   sauce: [] as string[],
   cheese: [] as string[],
-  filing: [] as string[],
+  filling: [] as string[],
 });
 
 const ingredientsStore = useIngredientStore();
+const sandwichStore = useSandwichStore();
+
+const hasAnyIngredient = computed(
+  () =>
+    actualSandwich.value.bread ||
+    actualSandwich.value.sauce.length ||
+    actualSandwich.value.cheese.length ||
+    actualSandwich.value.filling.length,
+);
 
 function getIngredientsByCategory(category: Category) {
   return ingredientsStore.getByCategory(category);
+}
+
+function saveSandwich() {
+  const sandwichData = {
+    bread: actualSandwich.value.bread,
+    sauce: actualSandwich.value.sauce,
+    cheese: actualSandwich.value.cheese,
+    filling: actualSandwich.value.filling,
+    createdAt: new Date().toISOString(),
+  };
+  sandwichStore.save(sandwichData);
+  alert("Votre super sandwich a été sauvegardé !");
 }
 </script>
 
@@ -134,6 +160,23 @@ function getIngredientsByCategory(category: Category) {
   top: 1rem;
 }
 
+.btn-save {
+  margin-top: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  background: #e07b39;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.btn-save:hover {
+  background: #c96a2a;
+}
+
 h1 {
   font-size: 1.6rem;
   margin-bottom: 1.5rem;
@@ -141,7 +184,7 @@ h1 {
 
 h2 {
   font-size: 1.1rem;
-  margin-bottom: 1rem;
+  margin: 1rem 0;
   color: #555;
 }
 

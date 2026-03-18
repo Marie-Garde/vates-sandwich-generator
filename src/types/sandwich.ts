@@ -1,10 +1,8 @@
-import type { Ingredient } from "./ingredient";
-
 export interface Sandwich {
   id: string;
   createdAt: string;
-  bread: Ingredient;
-  sauce: Ingredient;
-  cheese: Ingredient;
-  filling: Ingredient;
+  bread: string | null;
+  sauce: string[];
+  cheese: string[];
+  filling: string[];
 }
