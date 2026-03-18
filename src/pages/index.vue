@@ -94,6 +94,8 @@
         </button>
       </div>
     </div>
+
+    <SavedSandwiches />
   </div>
 </template>
 
@@ -102,6 +104,7 @@ import { useIngredientStore } from "@/stores/ingredient-store";
 import { useSandwichStore } from "@/stores/sandwich-store";
 import type { Category } from "@/types/ingredient";
 import { ref, computed } from "vue";
+import SavedSandwiches from "@/components/SavedSandwiches.vue";
 
 const actualSandwich = ref({
   bread: null as string | null,
