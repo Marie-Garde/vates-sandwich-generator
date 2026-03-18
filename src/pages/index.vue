@@ -71,10 +71,13 @@
         </ul>
       </div>
       <div class="home-sandwich">
-        <h2>Votre sandwich</h2>
+        <h2>Votre super sandwich</h2>
+        <button class="btn-random" @click="generateRandomSandwich">
+          Générer un super sandwich aléatoire
+        </button>
         <p>
-          Sélectionnez les ingrédients de votre choix pour composer le sandwich
-          de vos rêves !
+          Ou sélectionnez les ingrédients de votre choix pour composer le
+          sandwich de vos rêves !
         </p>
         <p v-if="actualSandwich.bread">
           Votre super pain : {{ actualSandwich.bread }}
@@ -128,6 +131,25 @@ function getIngredientsByCategory(category: Category) {
   return ingredientsStore.getByCategory(category);
 }
 
+function pick<T>(array: T[]): T {
+  return array[Math.floor(Math.random() * array.length)];
+}
+
+function generateRandomSandwich() {
+  const breads = ingredientsStore.getByCategory("breads");
+  const sauces = ingredientsStore.getByCategory("sauces");
+  const cheeses = ingredientsStore.getByCategory("cheeses");
+  const filings = ingredientsStore.getByCategory("filings");
+  if (!breads.length || !sauces.length || !cheeses.length || !filings.length)
+    return;
+  actualSandwich.value = {
+    bread: pick(breads).name,
+    sauce: [pick(sauces).name],
+    cheese: [pick(cheeses).name],
+    filling: [pick(filings).name],
+  };
+}
+
 function saveSandwich() {
   const sandwichData = {
     bread: actualSandwich.value.bread,
@@ -161,6 +183,21 @@ function saveSandwich() {
   flex: 1;
   position: sticky;
   top: 1rem;
+}
+
+.btn-random {
+  padding: 0.6rem 1.2rem;
+  background: #fff;
+  color: #e07b39;
+  border: 2px solid #e07b39;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-random:hover {
+  background: #fff3eb;
 }
 
 .btn-save {
